@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sage Flash-Scroll — 13-Topic Due Deck | 2026-12-16</title>
+<!--HUB {"title": "Due-recall deck 2026-12-16", "date": "2026-12-16", "concepts": ["normal-distribution","probability","bayes","ml-taxonomy","vectors","covariance","eigenvectors","pca","mcu-deployment","gradient-descent","calculus","expected-value","kmeans"], "type": "flashcards", "recap": "All 13 overdue topics: Normal/σ, Probability, Bayes, ML-Tax, Vectors, Covariance, Eigen, PCA, MCU, GD, Calculus, EV, K-means"} -->
+<style>
+:root{
+  --sage-dark:#1a2e0d; --sage-deep:#2d4a1e; --sage-mid:#4a7a2e; --sage-light:#7a9e5a; --sage-pale:#a8c87a;
+  --earth-dark:#3d2b0d; --earth-mid:#8b5e1a; --earth-light:#c4902e;
+  --orange:#ff8c00; --orange-glow:#ffb347; --cream:#f5e6c8; --cream-dark:#d4c09a;
+  --glow:rgba(255,140,0,0.3); --red:#d9534f; --blue:#5a8fbf; --green:#9fd67a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:linear-gradient(135deg,#0d1a07 0%,#0d1f08 50%,#1a1a0a 100%);
+  color:var(--cream); font-family:'Courier New',monospace; min-height:100vh; overflow-x:hidden; line-height:1.6;
+}
+.particle{position:fixed;border-radius:50%;pointer-events:none;animation:floatUp linear infinite;z-index:0;}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:0;}10%{opacity:.6;}90%{opacity:.4;}100%{transform:translateY(-120px) rotate(720deg);opacity:0;}}
+.header{text-align:center;padding:46px 20px 10px;position:relative;z-index:1;}
+.frog{font-size:62px;display:block;animation:sagePulse 3s ease-in-out infinite;}
+@keyframes sagePulse{0%,100%{text-shadow:0 0 20px #7a9e5a,0 0 40px rgba(122,158,90,.4);transform:scale(1);}50%{text-shadow:0 0 40px var(--orange),0 0 80px rgba(255,140,0,.4);transform:scale(1.08);}}
+.title{font-size:clamp(1.4em,5vw,2.1em);color:var(--orange);text-shadow:0 0 25px var(--orange);letter-spacing:3px;margin:10px 0 6px;}
+.subtitle{color:var(--sage-pale);font-size:clamp(0.75em,2.5vw,0.88em);letter-spacing:2px;}
+.dojo-line{color:var(--sage-mid);font-size:.7em;letter-spacing:4px;margin:8px 0;}
+
+/* progress + controls */
+.bar-top{max-width:760px;margin:10px auto 0;position:relative;z-index:1;padding:0 16px;}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:clamp(0.68em,2vw,0.78em);color:var(--cream-dark);margin-bottom:6px;flex-wrap:wrap;gap:8px;}
+.meta b{color:var(--orange-glow);}
+.progress{height:8px;background:rgba(0,0,0,.4);border:1px solid rgba(74,122,46,.4);border-radius:6px;overflow:hidden;}
+.progress .fill{height:100%;background:linear-gradient(90deg,var(--sage-mid),var(--orange));width:0;transition:width .3s;}
+
+/* deck filter pills */
+.decks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto;max-width:760px;padding:0 16px;position:relative;z-index:1;}
+.deck-pill{cursor:pointer;background:rgba(74,122,46,.18);border:1px solid rgba(74,122,46,.45);border-radius:20px;padding:6px 14px;font-size:clamp(0.65em,2vw,0.74em);color:var(--cream-dark);transition:all .2s;user-select:none;min-height:36px;display:flex;align-items:center;touch-action:manipulation;}
+.deck-pill:hover,.deck-pill:active{border-color:var(--orange);color:var(--cream);}
+.deck-pill.active{background:var(--orange);color:#1a1a0a;font-weight:bold;box-shadow:0 0 14px var(--orange);}
+
+/* CARD */
+.stage{max-width:760px;margin:14px auto;padding:0 16px;position:relative;z-index:1;}
+.flip{perspective:1600px;cursor:pointer;touch-action:manipulation;}
+.flip-inner{position:relative;width:100%;min-height:320px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
+.flip.flipped .flip-inner{transform:rotateY(180deg);}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:rgba(20,40,12,.78);border:1px solid rgba(74,122,46,.55);border-radius:16px;
+  padding:28px 24px;backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;
+}
+.face::before{content:'';position:absolute;top:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--orange),transparent);border-radius:2px;}
+.face.back{transform:rotateY(180deg);border-color:rgba(255,140,0,.5);background:rgba(28,30,12,.85);}
+.tag{position:absolute;top:12px;left:16px;font-size:clamp(0.55em,1.6vw,0.6em);color:var(--earth-light);border:1px solid var(--earth-mid);border-radius:20px;padding:2px 10px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;}
+.side-tag{position:absolute;top:12px;right:16px;font-size:clamp(0.55em,1.6vw,0.62em);letter-spacing:3px;}
+.side-q{color:var(--sage-pale);}
+.side-a{color:var(--orange-glow);}
+.q-text{font-size:clamp(1em,3.2vw,1.22em);color:var(--cream);text-align:center;margin:10px 0;line-height:1.5;}
+.a-text{font-size:clamp(0.84em,2.5vw,0.98em);color:var(--sage-pale);line-height:1.6;}
+.a-text b{color:var(--orange-glow);}
+.a-text code{background:rgba(0,0,0,.45);color:var(--orange-glow);padding:2px 7px;border-radius:5px;font-size:.92em;word-break:break-all;}
+.a-text .ssd{color:var(--green);}
+.hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:clamp(0.6em,1.8vw,0.68em);color:var(--sage-mid);letter-spacing:1px;}
+
+/* nav buttons */
+.nav{display:flex;justify-content:center;align-items:center;gap:10px;margin:16px auto;flex-wrap:wrap;max-width:760px;padding:0 16px;}
+.btn{cursor:pointer;background:rgba(74,122,46,.2);border:1px solid rgba(74,122,46,.5);border-radius:10px;padding:12px 18px;font-size:clamp(0.78em,2.2vw,0.85em);color:var(--cream);font-family:inherit;transition:all .2s;user-select:none;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;}
+.btn:hover,.btn:active{background:var(--orange);color:#1a1a0a;box-shadow:0 0 14px var(--orange);}
+.btn.know{border-color:var(--green);color:var(--green);}
+.btn.know:hover,.btn.know:active{background:var(--green);color:#1a1a0a;box-shadow:0 0 14px var(--green);}
+.btn.again{border-color:var(--red);color:var(--red);}
+.btn.again:hover,.btn.again:active{background:var(--red);color:#1a1a0a;box-shadow:0 0 14px var(--red);}
+.btn.ghost{opacity:.8;}
+.score{text-align:center;font-size:clamp(0.72em,2vw,0.78em);color:var(--cream-dark);margin:4px auto 24px;}
+.score b.good{color:var(--green);} .score b.bad{color:var(--red);}
+.kbd{display:inline-block;background:rgba(0,0,0,.5);border:1px solid var(--sage-mid);border-radius:5px;padding:1px 7px;font-size:.82em;color:var(--cream-dark);margin:0 2px;}
+.foot{text-align:center;color:var(--sage-mid);font-size:.72em;padding:10px 20px 60px;position:relative;z-index:1;}
+.done{text-align:center;color:var(--orange-glow);font-size:1.1em;margin:20px 0;display:none;padding:0 16px;}
+
+/* mobile: hide keyboard shortcuts hint on small screens */
+@media (max-width: 480px) {
+  .hint span.kbd { display:none; }
+  .nav .btn .kbd { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="frog">🐸</span>
+  <div class="title">SAGE FLASH-SCROLL</div>
+  <div class="subtitle">13-Topic Due Recall — 2026-12-16</div>
+  <div class="dojo-line">◈ MOUNT MYŌBOKU DOJO · ALL OVERDUE TOPICS ◈</div>
+</div>
+
+<div class="bar-top">
+  <div class="meta">
+    <span>Card <b id="idx">1</b> / <b id="total">0</b></span>
+    <span id="deckname">All jutsu</span>
+    <span><b id="seen">0</b> seen · <span style="color:var(--green)">✔ <b id="kcount">0</b></span> · <span style="color:var(--red)">↺ <b id="acount">0</b></span></span>
+  </div>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+</div>
+
+<div class="decks" id="decks"></div>
+
+<div class="stage">
+  <div class="flip" id="flip" onclick="toggleFlip()">
+    <div class="flip-inner">
+      <div class="face front">
+        <span class="tag" id="ftag">·</span>
+        <span class="side-tag side-q">QUESTION</span>
+        <div class="q-text" id="qtext">—</div>
+        <div class="hint">tap / <span class="kbd">Space</span> to flip 🍥</div>
+      </div>
+      <div class="face back">
+        <span class="tag" id="btag">·</span>
+        <span class="side-tag side-a">🔓 ANSWER</span>
+        <div class="a-text" id="atext">—</div>
+        <div class="hint"><span class="kbd">J</span> know · <span class="kbd">F</span> again · <span class="kbd">→</span> next</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="btn ghost" onclick="prev()">◀ <span class="kbd">←</span></div>
+  <div class="btn again" onclick="mark(false)">↺ Again <span class="kbd">F</span></div>
+  <div class="btn know" onclick="mark(true)">✔ Got it <span class="kbd">J</span></div>
+  <div class="btn ghost" onclick="next()">▶ <span class="kbd">→</span></div>
+  <div class="btn ghost" onclick="shuffle()">🔀</div>
+  <div class="btn ghost" onclick="resetAll()">⟲</div>
+</div>
+<div class="score" id="score">Flip every card. Mark <b class="good">✔ Got it</b> only when you said it out loud.</div>
+<div class="done" id="done">🐸 Sage Mode — all cards known. Reset or re-shuffle for another pass.</div>
+
+<div class="foot">Active recall &gt; re-reading · say it aloud · the struggle to retrieve IS the learning.</div>
+
+<script>
+const CARDS=[
+/* ══════════════════════════════════════════════════════════════
+   NORMAL DISTRIBUTION (5 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Normal/σ",
+ q:"σ captures 'typical distance from the mean.' But ±1σ is NOT the outlier fence — why not, and where do real outliers start?",
+ a:"~<b>1 in 3 readings normally falls outside ±1σ</b> (by design — it's just one standard step). Outliers live beyond <b>±2σ / ±3σ</b>.<br>Drive B (σ≈15.81 µs): ±2σ = 68.4–131.6 µs. Reading of 80 falls <b>inside</b> ±2σ → normal jitter, not an outlier. A real outlier = ~150+ µs (beyond 3σ) → go investigate ECC / throttle."},
+
+{d:"Normal/σ",
+ q:"Drive A: [98,100,102,99,101]. Drive B: [80,120,90,110,100]. Both have mean = 100. Compute σ for each — which triggers the QoS alarm?",
+ a:"<b>Drive A:</b> deviations −2,0,+2,−1,+1. sq = 4+0+4+1+1=10. var=10/4=2.5. <b>σ_A ≈ 1.58 µs</b> → 100±1.6 ✅<br><b>Drive B:</b> deviations −20,+20,−10,+10,0. sq=400+400+100+100+0=1000. var=250. <b>σ_B ≈ 15.81 µs</b> → 100±16 🔥<br>The mean said 'identical.' σ exposed the lie. <span class='ssd'>Drive B triggers the alert.</span>"},
+
+{d:"Normal/σ",
+ q:"z-score = ? When do you use z-score instead of raw σ?",
+ a:"<b>z = (value − mean) / σ</b> — 'how many σ from the mean is this reading?'<br>Use it when <b>comparing readings across features with different units</b> (e.g., °C and mV on the same footing) or when you want a dimensionless alarm threshold. Drive B's reading of 80 µs → z = (80−100)/15.81 = <b>−1.26σ</b> (inside normal band)."},
+
+{d:"Normal/σ",
+ q:"Sensor A: [3.30,3.30,3.31,3.30,3.30] (variance ≈ 0). For RELIABILITY it's great. Why would PCA DROP it anyway?",
+ a:"Different questions, same number, opposite verdicts:<br>• <b>Reliability lens:</b> low variance = rock-steady = GOOD (trustworthy).<br>• <b>Information lens (PCA):</b> near-zero variance → near-zero eigenvalue → PCA throws it away. A flat sensor says 'all good' every time — it can never <i>explain</i> why a drive throttled. <b>No spread = no signal.</b><br>σ is a <b>speedometer, not a judge.</b>"},
+
+{d:"Normal/σ",
+ q:"68–95–99.7 rule: what fraction of readings falls WITHIN ±1σ, ±2σ, ±3σ? Use Drive B (σ≈15.81 µs) to put concrete limits on each band.",
+ a:"<b>±1σ ≈ 68%</b> → 84–116 µs (so a 80 or 120 µs reading can still be 'normal')<br><b>±2σ ≈ 95%</b> → 68–132 µs<br><b>±3σ ≈ 99.7%</b> → 53–147 µs → beyond this = investigate (ECC retry, read-disturb, throttle).<br>The bell's <b>width is set by σ</b>. Small σ = razor-thin spike; big σ = wide hill."},
+
+/* ══════════════════════════════════════════════════════════════
+   PROBABILITY (3 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Probability",
+ q:"The base-rate trap — one-line SSD definition, then explain why it hits so hard with a 10% base rate.",
+ a:"<b>Rarity drowns the signal:</b> rare real events create so few true alarms that even a low false-alarm rate generates an equal flood of junk.<br>200 cycles, 10% base rate (20 real), 90% sensor: 20×0.90=<b>18 real alarms</b>; but 180×0.10=<b>18 false alarms</b>. 9× more calm cycles → false alarms match real ones → only 50% trust. Make events rarer → trust collapses further (~22%)."},
+
+{d:"Probability",
+ q:"The datasheet says P(HOT | Real) = 90%. Does that mean when the alarm fires, it's 90% likely real? Explain what's WRONG.",
+ a:"<b>No — that's flipping the conditional.</b><br>P(HOT|Real) = 'given it IS real, sensor catches it' → hardware spec, fixed.<br>P(Real|HOT) = 'alarm fired — is it real?' → depends on base rate in your field.<br>These are <b>not equal</b>. The base-rate trap: with 10% prevalence, P(Real|HOT) = 50%, not 90%."},
+
+{d:"Probability",
+ q:"P(A|B) vs P(B|A) — what does Bayes do with them? Give the direction names.",
+ a:"Bayes is the <b>bridge from known to want</b>:<br>• <b>KNOWN</b> → P(HOT|Real): datasheet direction, hardware gives it.<br>• <b>WANT</b> → P(Real|HOT): field-moment direction, what you need for a decision.<br>Formula: P(A|B) = P(B|A)·P(A) / P(B). The denominator P(B) = all the ways B could fire = P(B|A)·P(A) + P(B|¬A)·P(¬A)."},
+
+/* ══════════════════════════════════════════════════════════════
+   BAYES (3 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Bayes",
+ q:"The 200-cycle table: 36 alarms total, yet only 50% trust. Walk the numbers to explain WHY.",
+ a:"Base rate 10% → 20 real events, 180 calm cycles.<br>• Real alarms: 20 × 90% = <b>18</b><br>• False alarms: 180 × 10% = <b>18</b><br>36 total alarms, equal halves. <span class='ssd'>Rarity is the villain:</span> 9× more calm cycles mean even a small 10% false-alarm rate generates as many junk fires as the sensor catches real ones. Trust = 18/36 = <b>50%</b>."},
+
+{d:"Bayes",
+ q:"Compute P(Real|HOT) using the formula — NOT by counting rows. Use base rate 10%, P(HOT|Real)=0.90, P(HOT|NoEvent)=0.10.",
+ a:"<code>P(Real|HOT) = P(HOT|Real)·P(Real) / [P(HOT|Real)·P(Real) + P(HOT|NoEvent)·P(NoEvent)]</code><br>= <b>0.90 × 0.10</b> / (0.90×0.10 + 0.10×0.90)<br>= <b>0.09 / 0.18 = 0.50</b><br>Shape to remember: posterior = <i>one real-alarm bucket</i> ÷ <i>all alarm buckets summed</i>."},
+
+{d:"Bayes",
+ q:"When should you NOT bother computing a Bayes posterior and just trust a fixed threshold?",
+ a:"When the rule is <b>simple, fully known, and hard</b> — e.g., 'datasheet says 95°C is an absolute damage threshold.' No base rate can override a physics limit you already know for certain.<br>✅ Bayes wins when real events are RARE and the detector is IMPERFECT.<br>❌ Fixed threshold wins when the rule is certain and hard (you already KNOW the number)."},
+
+/* ══════════════════════════════════════════════════════════════
+   ML TAXONOMY (4 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"ML-Tax",
+ q:"Name the two dividing lines inside AI: (1) what separates rule-based systems from ML, and (2) what separates classic ML from deep learning?",
+ a:"<b>(1) Rule-based vs ML:</b> who writes the logic? Human hand-codes `if(temp&gt;90)` → rule-based. Machine <i>learns</i> thresholds from data → ML.<br><b>(2) Classic vs Deep:</b> who finds the features? You hand-pick → classic ML. Network discovers them in stacked layers → deep learning.<br><span class='ssd'>Anchor:</span> a linear classifier trained by gradient descent = classic ML, NOT rule-based, because the machine found the thresholds."},
+
+{d:"ML-Tax",
+ q:"For an on-device SSD thermal-throttle predictor: classic ML or deep learning — and exactly why?",
+ a:"<b>Classic ML</b> (a small decision tree or logistic regression).<br>• Inputs: clean tabular telemetry you already understand (temp, P/E cycles, queue depth).<br>• Constraints: KB of SRAM, real-time deadline, must be explainable.<br>• Deep learning's 'free feature curation' earns its cost only when input is massive unstructured data (images, audio, text) and hand-engineering is hopeless.<br><span class='ssd'>Tabular + constrained silicon = classic ML wins.</span>"},
+
+{d:"ML-Tax",
+ q:"In `score = 0.7·temp + 0.2·cycles`, which are features, which are weights — and who set each?",
+ a:"<b>Features</b> = temp, cycles → <i>human</i> chose these inputs.<br><b>Weights / parameters</b> = 0.7, 0.2 → <i>data</i> (the algorithm) learned them.<br>Score = Σ wᵢ·featureᵢ = a <b>dot product</b> = your MAC loop.<br>❌ 'I set the weights to make temp more important' → if a human sets them, it is NOT ML."},
+
+{d:"ML-Tax",
+ q:"`if(temp > 90) throttle;` — is that machine learning? What would need to change to make it ML?",
+ a:"<b>NO</b> — that's rule-based. You hand-coded the threshold (90°C) from your own reasoning or a datasheet. The machine learned nothing.<br>To make it ML: gather labelled data (cycles with/without real throttle need) and let an algorithm learn that the split is at, say, 85°C — with four-way interactions you'd never hand-tune.<br><b>Learned threshold = ML. Hand-coded threshold = rule-based.</b>"},
+
+/* ══════════════════════════════════════════════════════════════
+   VECTORS (4 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Vectors",
+ q:"The two lies of the raw dot product — name them and give the concrete A=[1,1] B=[10,10] example for lie #1.",
+ a:"<b>Lie 1 — volume beats direction:</b> A=[1,1]·[1,1]=2 but [10,10]·[10,10]=200. Same perfect alignment, 100× different score, purely from loudness.<br><b>Lie 2 — different directions, same score:</b> [1,0]·[5,0]=5 (identical heading) and [5,5]·[1,0]=5 (45° apart). Dot can't tell direction from size.<br>Fix: <b>cosine = dot / (|A|×|B|)</b> strips out both magnitudes."},
+
+{d:"Vectors",
+ q:"Users A=[5,4,1] D=[10,8,2] C=[2,8,100]. Compute A·D and A·C. Why does dot product declare C 'more similar' — and what should you use instead?",
+ a:"<b>A·D</b> = (5×10)+(4×8)+(1×2) = 50+32+2 = <b>84</b><br><b>A·C</b> = (5×2)+(4×8)+(1×100) = 10+32+100 = <b>142</b><br>Dot says C&gt;D — wrong! C's ×100 Romance score bulldozed the result. <b>Volume beat taste.</b><br>Cosine fixes it: cosine(A,C)=142/650≈<b>0.22</b> vs cosine(A,D)=84/84=<b>1.00</b>. D wins, as expected."},
+
+{d:"Vectors",
+ q:"When is dot product good enough — no cosine needed? Give the firmware-engineer version of the same principle.",
+ a:"Dot product is fine <b>only when all vectors are roughly the same length</b> (already normalized, or size doesn't vary). Use cosine the moment magnitudes vary — in real data they always do (some users rate 5 items, some 5000).<br><span class='ssd'>Firmware echo:</span> comparing two signals' raw cross-correlation without normalizing — a high-amplitude noisy channel can out-score a clean low-amplitude match. <b>Normalize first, then compare.</b>"},
+
+{d:"Vectors",
+ q:"Compute cosine(A, D) exactly, where A=[5,4,1] and D=[10,8,2]. Show magnitudes and final ratio.",
+ a:"<b>A·D</b> = 50+32+2 = 84<br><b>|A|</b> = √(25+16+1) = √42 ≈ 6.48<br><b>|D|</b> = √(100+64+4) = √168 ≈ 12.96<br><b>cosine(A,D)</b> = 84 / (6.48 × 12.96) ≈ 84 / 84 = <b>1.00</b> ✓<br>D is A doubled — perfect twin, same heading. cosine correctly reads the pure-direction match."},
+
+/* ══════════════════════════════════════════════════════════════
+   COVARIANCE (4 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Covariance",
+ q:"Predict the SIGN of cov(Temp, Clock) when temperature rises and the clock throttles — walk through the vote intuition with actual numbers.",
+ a:"X=Temp [40,50,60], Y=Clock [900,850,800]. X̄=50, Ȳ=850.<br>X−X̄: −10, 0, +10 · Y−Ȳ: +50, 0, −50<br>Votes: (−10)(+50)=−500 · (0)(0)=0 · (+10)(−50)=−500<br>Sum = <b>−1000</b>, cov = −500. <b>NEGATIVE</b> — Temp up = Clock down. The deviations are sign-flipped → votes pile up negative."},
+
+{d:"Covariance",
+ q:"From the 3×3 covariance matrix (Temp, Clock, Lat): var_T=100, var_C=2500, var_L=400. Which feature spreads most — and what does that imply for your on-device model?",
+ a:"<b>Clock (2500)</b> is the wild one — it swings ±50 MHz across just 3 readings while Temp barely moves (±10°C). var_T=100 is the tamest.<br>High Clock variance = lots of information about throttling (the high-eigenvalue direction). A yes-man sensor ([3.30,3.30,…], var≈0) would be dropped by PCA; Clock would be <i>kept.</i><br>Also: symmetric check → off-diag must mirror: cov(T,C)=−500, cov(T,L)=+200, cov(C,L)=−1000."},
+
+{d:"Covariance",
+ q:"Why can the DIAGONAL of a covariance matrix NEVER be negative? Link it to the vote formula.",
+ a:"The diagonal = <b>cov(X, X)</b> = pairing a feature with <i>itself</i>. Each vote is (xᵢ − X̄) × (xᵢ − X̄) = <b>a number squared</b> → always ≥ 0. Squaring eliminates the sign; every vote is non-negative. Sum of non-negatives ≥ 0.<br>Off-diagonal CAN flip sign because you multiply <i>two different</i> deviations (one above its mean, the other below)."},
+
+{d:"Covariance",
+ q:"Complete: 'Variance is the covariance of ___ with ___.' Then explain why this means variances sit on the DIAGONAL of the covariance matrix.",
+ a:"<b>Variance is the covariance of a feature with ITSELF.</b> cov(X,X) = Σ(xᵢ−X̄)² / (n−1) = variance(X).<br>The covariance matrix stores <i>every pairwise covariance</i>. The diagonal cell [i,i] is 'feature i paired with feature i' = cov(Xᵢ,Xᵢ) = variance(Xᵢ). Off-diagonal [i,j] where i≠j = cross-pairing = signed covariance.<br>🔗 <i>Cross-topic link: EV = Σpᵢvᵢ, covariance = Σ(dxᵢ)(dyᵢ)/n — both are weighted sums of products.</i>"},
+
+/* ══════════════════════════════════════════════════════════════
+   EIGENVECTORS (3 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Eigenvectors",
+ q:"Define 'eigenvector' in one sentence without formulas, using the pasta-press analogy.",
+ a:"An eigenvector is an arrow that the matrix can only <b>STRETCH, never ROTATE</b> — it slides through the pasta press unbent, just longer or shorter. The stretch factor is the <b>eigenvalue λ</b>.<br>Firmware hook: matrix = a gain block. Eigenvectors = signal channels that pass through without cross-talk (no rotation). Eigenvalue = gain on that channel."},
+
+{d:"Eigenvectors",
+ q:"Matrix A = [[2,0],[0,3]]. Feed [1,1] through it. What comes out — and is [1,1] an eigenvector?",
+ a:"<b>A·[1,1]</b> = [(2×1)+(0×1), (0×1)+(3×1)] = <b>[2,3]</b><br>In: [1,1] is at 45°. Out: [2,3] is steeper (~56°). <b>Direction changed → NOT an eigenvector.</b><br>Why: the matrix pulls EAST ×2 and NORTH ×3 — unequal stretch — so the diagonal arrow tips toward the stronger leg (north). My rule: 'whichever leg pulled harder, arrow rotates that way.'<br>[1,0] IS an eigenvector: A·[1,0]=[2,0] → still east, just ×2 longer, λ=2."},
+
+{d:"Eigenvectors",
+ q:"In the covariance matrix context: what does the eigenVALUE measure, and what does the eigenVECTOR tell you? Give the 5-sensor SSD numbers.",
+ a:"<b>EigenVALUE (λ) = HOW MUCH variance</b> lives in a direction = its importance. λ₁=2.70 → 64.9% of total variance; λ₂=1.44 → 34.4%; λ₃..λ₅≈0 → no info.<br><b>EigenVECTOR = WHICH direction</b> in feature space that is. Top eigenvector v1≈[−0.46,−0.46,−0.45,−0.45,−0.42] = 'all 5 sensors rise together' (common-mode thermal drift).<br>Slick fact: Σλ = trace (diagonal sum) = total variance — same pizza, re-sliced along eigenvectors."},
+
+/* ══════════════════════════════════════════════════════════════
+   PCA (3 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"PCA",
+ q:"Explain PCA in one sentence, mapping it back to the covariance→eigen steps.",
+ a:"PCA = take the covariance matrix → find its eigenvectors/eigenvalues → <b>rank directions by eigenvalue (variance = importance) → keep the top-K → project each reading onto those K directions.</b><br>Payoff: 20 sensor channels → 3 numbers that hold 95% of variance → ⅞ less SRAM/MACs/power, same signal. It's <span class='ssd'>lossy compression for features</span>."},
+
+{d:"PCA",
+ q:"5 SSD sensors: λ₁=2.70 (64.9%), λ₂=1.44 (34.4%), λ₃..λ₅≈0. How many PCs capture ≥95%? Translate the saving to SRAM/MACs.",
+ a:"<b>2 PCs</b>: 64.9%+34.4% = <b>99.3%</b> &gt; 95%. ✓<br>Grid size is (#channels)² = 5×5=25 cells, never (#readings)².<br>Compression: 5 sensors → 2 numbers = 60% fewer features → 60% fewer MACs per inference, proportionally less SRAM. Same signal, far cheaper. For the 20-sensor capstone: 20→3 at 95% = ⅞ fewer MACs."},
+
+{d:"PCA",
+ q:"Name two ways PCA BETRAYS you on a real SSD telemetry project.",
+ a:"1️⃣ <b>Rare-but-critical signal in a small-λ direction:</b> e.g. a thermal-runaway spike that happens rarely → low variance → near-zero eigenvalue → PCA throws it away. The anomaly you need to catch disappears into the dropped component.<br>2️⃣ <b>Lost interpretability:</b> kept numbers are blends (1·Temp + 2·Latency), not raw 'temperature.' You can't set a threshold like 'if PC1 &gt; 85.' Hard to debug and validate in firmware."},
+
+/* ══════════════════════════════════════════════════════════════
+   MCU DEPLOYMENT (3 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"MCU",
+ q:"A decision tree and logistic regression: same number of parameters. On an MCU with no FPU, which is cheaper at inference — and what is the EXACT mechanism?",
+ a:"<b>Decision tree.</b><br>Tree: only <b>integer compares</b> — `if(temp &gt; 78) → branch`. <b>No multiplication.</b><br>Logistic regression: needs a <b>multiply-accumulate per feature</b> (floating-point) + <b>sigmoid</b> (`exp()` call). Without an FPU, every float op is software-emulated → tens–hundreds of cycles each.<br>Quantize logistic to INT8 and the gap narrows — but on a bare MCU with no FPU, the tree never pays the float toll."},
+
+{d:"MCU",
+ q:"Formula: a binary tree of depth d has ≤ 2^(d+1)−1 nodes. Can you have 15 nodes at depth 2? Show the arithmetic.",
+ a:"Depth 2 → max nodes = 2^(2+1)−1 = 2^3−1 = <b>7</b>. So <b>15 nodes at depth 2 is IMPOSSIBLE.</b><br>15 nodes needs depth 3: 2^4−1=15 (a perfect tree: 7 decisions + 8 leaves).<br>Depth both <b>floors and ceilings</b> node count. Deeper depth lets you store more nodes; shallower depth cuts the ceiling."},
+
+{d:"MCU",
+ q:"Capping max_depth controls TWO hardware budgets simultaneously. Name both and explain why it's such a clean MCU deployment knob.",
+ a:"<b>Latency:</b> one inference walks root→leaf = ≤ depth compares. Guaranteed to finish in time. Same as a max-iteration cap on a calibration loop.<br><b>Flash:</b> ≤ 2^(depth+1)−1 nodes must be stored. Each extra depth level roughly doubles the ceiling.<br>One knob bounds both worst-case latency AND flash budget. <span class='ssd'>A fat-shallow and a skinny-deep tree can hold the same nodes yet have wildly different latency.</span>"},
+
+/* ══════════════════════════════════════════════════════════════
+   GRADIENT DESCENT (4 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Grad-Desc",
+ q:"Model ŷ = w·x, one point x=2, actual y=10. Gradient = 2(w·x − y)·x. Explain what the SIGN of this gradient tells you about which way to move w.",
+ a:"Gradient sign = slope of the loss bowl at current w.<br>If w too small (w=3): error = (3×2−10) = −4 → gradient = 2×(−4)×2 = <b>−16</b> (negative). Update: w ← w − η×(−16) = w + 0.8 → <b>w increases toward 5.</b><br>The gradient points uphill on the loss; we subtract it to go <i>downhill</i>. The error picks the direction; x decides the blame."},
+
+{d:"Grad-Desc",
+ q:"One step of GD: w=3.0, x=2, y=10, η=0.05. Compute ŷ, error, loss, slope, new w.",
+ a:"<b>ŷ</b> = 3.0 × 2 = 6.0<br><b>error</b> = ŷ − y = 6.0 − 10 = −4.0<br><b>loss</b> = (−4.0)² = 16.0<br><b>slope</b> = 2 × (−4.0) × 2 = −16.0<br><b>w</b> ← 3.0 − 0.05 × (−16.0) = 3.0 + 0.8 = <b>3.80</b><br>Next step: w=3.80 → ŷ=7.6, error=−2.4, loss=5.76, slope=−9.6, w→4.28. Converges to w=5."},
+
+{d:"Grad-Desc",
+ q:"What happens when η is too large — name the mechanism and the NAND/firmware analog.",
+ a:"Too-large η: step overshoots to a <b>steeper wall of the loss bowl</b> → gradient bigger next step → overshoots even further → compounds exponentially. <b>Diverges past threshold ≈ 0.21.</b><br>The <span class='ssd'>'fix becomes the failure'</span> — same as NAND read-retry Vref overshoot: raising Vref too aggressively to fix BER makes BER worse on the next read. Correcting too hard is worse than the original error."},
+
+{d:"Grad-Desc",
+ q:"Three ways to train a weight-based model: GD, closed-form, and trees. When does each WIN and LOSE for an SSD thermal predictor?",
+ a:"<b>Gradient descent:</b> scales to large datasets + neural nets. The Vref-calibration sweep — iterates until minimum. ✅ for linear/logistic. ❌ slow if one-shot math works.<br><b>Closed-form:</b> exact, one-shot solution via matrix inverse. ✅ for small linear models. ❌ matrix inverse dies at huge feature counts.<br><b>Trees:</b> no weights → no GD. CART uses greedy split-search (best feature+threshold by information gain). ✅ for decision boundaries. ❌ can't use GD at all."},
+
+/* ══════════════════════════════════════════════════════════════
+   CALCULUS (3 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Calculus",
+ q:"f(x)=x² at x=1. The ratio at nudge=0.01 gives 2.01. Is the derivative 2.01 or 2 — and what exactly is the difference?",
+ a:"The derivative is exactly <b>2</b>, not 2.01. 2.01 is the slope of the <b>secant</b> from x=1 to x=1.01 — an approximation.<br>Table: nudge 0.1→2.1, 0.01→2.01, 0.001→2.001, 0.0001→2.0001. They <b>home in on exactly 2.</b><br>The derivative = the LIMIT the ratio approaches as the nudge → 0. That limit IS exact. You can't set nudge=0 (0/0 is indeterminate) — algebra first, limit second gives the exact answer."},
+
+{d:"Calculus",
+ q:"Training gradient: 2(P−T)·x. Prediction P=6, true T=10, feature x=2. Compute the gradient. Which direction should w move, and why?",
+ a:"2(P−T)·x = 2×(6−10)×2 = 2×(−4)×2 = <b>−16</b><br>Gradient is negative → update: w ← w − η×(−16) = w + 1.6 → <b>w increases.</b><br>Intuition: (P−T) = error, picks sign/direction; ×x = input decides the blame (if x=0, feature can't affect score, so gradient = 0, no update — zero input = zero responsibility)."},
+
+{d:"Calculus",
+ q:"Chain rule — dL/dw = (dL/dŷ) × (dŷ/dw). Explain WHY we multiply using a pizza analogy.",
+ a:"Each factor is a rate: <b>dL/dŷ</b> = how much loss changes per unit ŷ ('slices per box'). <b>dŷ/dw</b> = how much ŷ changes per unit w ('boxes per truck'). Combined: 'slices per truck' = slices/box × boxes/truck. <b>Rates nest as 'per' counts — that's why we multiply.</b><br>Credit assignment: the chain rule traces blame backward through every 'per' in the nesting — from final loss back to weight w."},
+
+/* ══════════════════════════════════════════════════════════════
+   EXPECTED VALUE (4 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Exp. Value",
+ q:"Each outcome carries TWO numbers. What are they, how do you combine them, and why does 'big reward ≠ good bet'?",
+ a:"<b>Probability</b> (how often) and <b>Payoff</b> (how much, signed). EV = Σ(p × v) = sum of product pairs.<br>Big reward on a rare event can still lose: dog-treat bet ₹200 at p=0.10 → 0.10×200 = +20, but 0.90×(−50) = −45 → <b>EV = −25.</b> Rarity and size fight; EV is the referee."},
+
+{d:"Exp. Value",
+ q:"Dog-treat hustle: ₹200 if he catches (p=0.10), pay ₹50 if he misses. EV? Then: same payoffs but catch p=0.33 — what happens to EV?",
+ a:"<b>p=0.10:</b> EV = 0.10×200 + 0.90×(−50) = 20−45 = <b>−25</b> ❌ walk away.<br><b>p=0.33:</b> EV = 0.33×200 + 0.67×(−50) = 66−33.5 = <b>+32.5</b> ✅ take it!<br>Payoffs unchanged — only odds changed. The verdict FLIPPED. <b>Rarity alone moved the EV from bad to good.</b> That's the whole lesson about base rates and Bayes."},
+
+{d:"Exp. Value",
+ q:"EV is a dot product — explain this concretely and name where the same calculation lives in a neural net layer.",
+ a:"EV = p₁v₁ + p₂v₂ + … = <b>p · v</b> (the probability vector dotted with the payoff vector).<br>Neural net layer: score = w₁x₁ + w₂x₂ + … = <b>w · x</b> — same sum-of-products shape (the MAC loop).<br>Both are: take two parallel lists, multiply pairwise, sum. The shape of EV is the shape of every linear computation in ML."},
+
+{d:"Exp. Value",
+ q:"The ML training LOSS is an expected value — explain the mapping. What does gradient descent minimize?",
+ a:"Loss = average squared error = Σ (1/n) × (errorᵢ)².<br>Each (1/n) = probability (uniform, one weight per sample). Each (errorᵢ)² = payoff (the miss cost).<br><b>Loss = EV of the squared miss over the dataset.</b> Minimizing loss = minimizing the expected (average) squared error. Gradient descent is the algorithm that pushes this expected miss downhill.<br>🔗 Chain: probability → EV → loss → GD (all one thread)."},
+
+/* ══════════════════════════════════════════════════════════════
+   K-MEANS (5 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"K-means",
+ q:"Name the two alternating steps of k-means and when it stops. What's the update rule in each step?",
+ a:"<b>ASSIGN:</b> each point joins its nearest centroid by Euclidean distance = argmin_k ‖xᵢ − μ_k‖².<br><b>MOVE:</b> each centroid slides to the mean of its assigned members: μ_k = mean of {x : assigned to k}.<br><b>Stop</b> when no point switches cluster (centroids freeze). Objective minimized: WCSS = Σ_k Σ_{i∈k} ‖xᵢ − μ_k‖²."},
+
+{d:"K-means",
+ q:"After iter 1: c0=(2,2.5), c1=(7,2.25). Point P2(3,2). Which cluster does P2 join — walk the distance arithmetic.",
+ a:"<b>d(P2, c0)</b> = √((3−2)²+(2−2.5)²) = √(1+0.25) = √1.25 ≈ <b>1.12</b><br><b>d(P2, c1)</b> = √((3−7)²+(2−2.25)²) = √(16+0.0625) = √16.06 ≈ <b>4.01</b><br>P2 joins <b>c0</b>. This is the P2 switch from cluster 1→0 that drops WCSS from 9.77 to 4.00 at convergence (matching the elbow's k=3 answer)."},
+
+{d:"K-means",
+ q:"k-means found 3 clusters in drive telemetry. Can we now say cluster 0 = 'fresh', cluster 1 = 'worn', cluster 2 = 'dying'?",
+ a:"<b>NO — not yet.</b> k-means clusters but doesn't classify. The groups are NAMELESS until you inspect the centroids' telemetry and assign meaning yourself.<br>c0=(2.33,2.33) low cgpa, low iq → you name it. The algorithm found the groups; you bring the domain knowledge.<br>❌ 'k-means classified the drives' → wrong word. It <i>clustered</i> them. A <i>classifier</i> sorts into labels you already know (supervised)."},
+
+{d:"K-means",
+ q:"Elbow plot: k=1→138.22, k=2→77.67, k=3→4.00, k=4≈3.0. Where's the elbow and why pick that k?",
+ a:"<b>Elbow = k=3.</b> The drops: 138→77 (big, real structure found); 77→4 (another big drop); 4→3 (barely helps).<br>WCSS always falls with k and hits <b>0 at k=9</b> (every point is its own centroid) → useless. The elbow is where the drop STOPS paying off — adding k only splits existing groups finer without meaningful gain.<br>❌ 'pick the lowest WCSS' = always k=n = one cluster per point = no clustering."},
+
+{d:"K-means",
+ q:"Why re-run k-means several times with different random seeds? Relate to the same risk in gradient descent.",
+ a:"A bad init can trap k-means in a <b>local minimum</b> — a suboptimal clustering that the assign/mean loop can't escape. Re-run with different seeds, keep the result with <b>lowest WCSS</b>.<br>GD has the same local-minima risk — same 'iterate to convergence' rhythm. Different remedy: <b>GD uses learning rate + momentum to escape</b>; k-means uses <b>restarts</b> (discrete jump-assignments can't follow a gradient). Both risk getting stuck, both have a standard fix."},
+
+/* ══════════════════════════════════════════════════════════════
+   CROSS-TOPIC CONNECTIONS (2 cards)
+══════════════════════════════════════════════════════════════ */
+{d:"Cross-Topic",
+ q:"EV = Σ pᵢvᵢ, covariance = Σ(dxᵢ)(dyᵢ)/n, dot product = Σ aᵢbᵢ, training score = Σ wᵢxᵢ. What is the ONE mathematical pattern they all share?",
+ a:"<b>All are weighted sums of pairwise products.</b> The shape: take two aligned lists, multiply each pair, sum everything, optionally normalize.<br>EV: (probability)×(payoff). Covariance: (deviation of X)×(deviation of Y). Dot: (component of A)×(component of B). Score: (weight)×(feature).<br>🐸 When you see a sum-of-products, you're looking at the same fundamental operation. Knowing one deeply means you already know the shape of the others."},
+
+{d:"Cross-Topic",
+ q:"PCA drops a temperature sensor whose eigenvalue ≈ 0. That sensor has near-zero VARIANCE. Use the TRUST vs INFORMATION distinction to explain why dropping it is correct — even though low variance seems 'good' for reliability.",
+ a:"Two questions, same number, opposite verdicts:<br>• <b>Reliability lens:</b> low variance = rock-steady = GOOD (trustworthy QoS signal).<br>• <b>Information lens (PCA):</b> near-zero variance → near-zero eigenvalue → the sensor says 'all good' every time. It can't separate any samples → <b>zero predictive power.</b> PCA correctly drops it.<br>'Important' means discriminating power, NOT quality. The yes-man sensor is both trustworthy AND useless for training. σ is a speedometer, not a judge."},
+];
+
+let order=[...CARDS.keys()];
+let cur=0, flipped=false;
+const status={};
+let activeDeck="ALL";
+
+/* Build filter pills */
+const deckLabels=["ALL",...[...new Set(CARDS.map(c=>c.d))]];
+const deckBox=document.getElementById('decks');
+deckLabels.forEach(d=>{
+  const el=document.createElement('div');
+  el.className='deck-pill'+(d==="ALL"?' active':'');
+  el.textContent=d==="ALL"?"All topics":d;
+  el.onclick=()=>setDeck(d,el);
+  deckBox.appendChild(el);
+});
+
+function setDeck(d,el){
+  activeDeck=d;
+  document.querySelectorAll('.deck-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  order=[...CARDS.keys()].filter(i=>d==="ALL"||CARDS[i].d===d);
+  cur=0;render();
+}
+
+function render(){
+  if(order.length===0)return;
+  const c=CARDS[order[cur]];
+  flipped=false;
+  document.getElementById('flip').classList.remove('flipped');
+  document.getElementById('qtext').innerHTML=c.q;
+  document.getElementById('atext').innerHTML=c.a;
+  document.getElementById('ftag').textContent=c.d;
+  document.getElementById('btag').textContent=c.d;
+  document.getElementById('idx').textContent=cur+1;
+  document.getElementById('total').textContent=order.length;
+  document.getElementById('deckname').textContent=activeDeck==="ALL"?"All topics":activeDeck;
+  updateScore();
+}
+
+function toggleFlip(){
+  flipped=!flipped;
+  document.getElementById('flip').classList.toggle('flipped',flipped);
+  if(flipped)status[order[cur]]=status[order[cur]]||'seen';
+  updateScore();
+}
+
+function next(){if(cur<order.length-1){cur++;render();}}
+function prev(){if(cur>0){cur--;render();}}
+
+function mark(known){
+  status[order[cur]]=known?'know':'again';
+  updateScore();
+  setTimeout(()=>{
+    if(cur<order.length-1){cur++;render();}
+    else{checkDone();}
+  },180);
+}
+
+function shuffle(){
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  cur=0;render();
+}
+
+function resetAll(){
+  for(const k in status)delete status[k];
+  cur=0;render();
+  document.getElementById('done').style.display='none';
+}
+
+function updateScore(){
+  const k=Object.values(status).filter(v=>v==='know').length;
+  const a=Object.values(status).filter(v=>v==='again').length;
+  const seen=Object.keys(status).length;
+  document.getElementById('kcount').textContent=k;
+  document.getElementById('acount').textContent=a;
+  document.getElementById('seen').textContent=seen;
+  document.getElementById('fill').style.width=(seen/CARDS.length*100)+'%';
+  document.getElementById('score').innerHTML=`<b class="good">✔ ${k} known</b> · <b class="bad">↺ ${a} to review</b> · ${seen}/${CARDS.length} seen`;
+}
+
+function checkDone(){
+  const k=Object.values(status).filter(v=>v==='know').length;
+  if(k===CARDS.length)document.getElementById('done').style.display='block';
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();toggleFlip();}
+  else if(e.code==='ArrowRight')next();
+  else if(e.code==='ArrowLeft')prev();
+  else if(e.key==='j'||e.key==='J')mark(true);
+  else if(e.key==='f'||e.key==='F')mark(false);
+  else if(e.key==='s'||e.key==='S')shuffle();
+});
+
+/* Floating particles */
+const pColors=['#7a9e5a','#ff8c00','#a8c87a','#c4902e'];
+for(let i=0;i<22;i++){
+  const p=document.createElement('div');p.className='particle';
+  const s=Math.random()*7+3;
+  p.style.width=p.style.height=s+'px';
+  p.style.left=Math.random()*100+'%';
+  p.style.background=pColors[i%4];
+  p.style.boxShadow='0 0 '+(s*2)+'px '+pColors[i%4];
+  p.style.animationDuration=(Math.random()*16+12)+'s';
+  p.style.animationDelay=(Math.random()*-20)+'s';
+  document.body.appendChild(p);
+}
+
+render();
+</script>
+</body>
+</html>
