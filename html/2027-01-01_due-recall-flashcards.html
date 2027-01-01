@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sage Flash-Scroll — Due Recall | 2027-01-01</title>
+<!--HUB {"title": "Due recall flashcards", "date": "2027-01-01", "type": "flashcards", "recap": "Daily spaced-recall deck — all due topics"} -->
+<style>
+:root{
+  --sage-dark:#1a2e0d; --sage-deep:#2d4a1e; --sage-mid:#4a7a2e; --sage-light:#7a9e5a; --sage-pale:#a8c87a;
+  --earth-dark:#3d2b0d; --earth-mid:#8b5e1a; --earth-light:#c4902e;
+  --orange:#ff8c00; --orange-glow:#ffb347; --cream:#f5e6c8; --cream-dark:#d4c09a;
+  --glow:rgba(255,140,0,0.3); --red:#d9534f; --blue:#5a8fbf; --green:#9fd67a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:linear-gradient(135deg,#0d1a07 0%,#0d1f08 50%,#1a1a0a 100%);
+  color:var(--cream); font-family:'Courier New',monospace; min-height:100vh; overflow-x:hidden; line-height:1.6;
+}
+.particle{position:fixed;border-radius:50%;pointer-events:none;animation:floatUp linear infinite;z-index:0;}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:0;}10%{opacity:.6;}90%{opacity:.4;}100%{transform:translateY(-120px) rotate(720deg);opacity:0;}}
+.header{text-align:center;padding:46px 20px 10px;position:relative;z-index:1;}
+.frog{font-size:62px;display:block;animation:sagePulse 3s ease-in-out infinite;}
+@keyframes sagePulse{0%,100%{text-shadow:0 0 20px #7a9e5a,0 0 40px rgba(122,158,90,.4);transform:scale(1);}50%{text-shadow:0 0 40px var(--orange),0 0 80px rgba(255,140,0,.4);transform:scale(1.08);}}
+.title{font-size:2.1em;color:var(--orange);text-shadow:0 0 25px var(--orange);letter-spacing:3px;margin:10px 0 6px;}
+.subtitle{color:var(--sage-pale);font-size:.88em;letter-spacing:2px;}
+.dojo-line{color:var(--sage-mid);font-size:.7em;letter-spacing:4px;margin:8px 0;}
+
+/* progress + controls */
+.bar-top{max-width:760px;margin:10px auto 0;position:relative;z-index:1;padding:0 16px;}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:.78em;color:var(--cream-dark);margin-bottom:6px;flex-wrap:wrap;gap:8px;}
+.meta b{color:var(--orange-glow);}
+.progress{height:8px;background:rgba(0,0,0,.4);border:1px solid rgba(74,122,46,.4);border-radius:6px;overflow:hidden;}
+.progress .fill{height:100%;background:linear-gradient(90deg,var(--sage-mid),var(--orange));width:0;transition:width .3s;}
+
+/* deck filter pills */
+.decks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px auto;max-width:760px;padding:0 16px;position:relative;z-index:1;}
+.deck-pill{cursor:pointer;background:rgba(74,122,46,.18);border:1px solid rgba(74,122,46,.45);border-radius:20px;padding:5px 14px;font-size:.74em;color:var(--cream-dark);transition:all .2s;user-select:none;}
+.deck-pill:hover{border-color:var(--orange);color:var(--cream);}
+.deck-pill.active{background:var(--orange);color:#1a1a0a;font-weight:bold;box-shadow:0 0 14px var(--orange);}
+
+/* CARD */
+.stage{max-width:760px;margin:14px auto;padding:0 16px;position:relative;z-index:1;}
+.flip{perspective:1600px;cursor:pointer;}
+.flip-inner{position:relative;width:100%;min-height:340px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
+.flip.flipped .flip-inner{transform:rotateY(180deg);}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:rgba(20,40,12,.78);border:1px solid rgba(74,122,46,.55);border-radius:16px;
+  padding:30px 32px;backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;
+}
+.face::before{content:'';position:absolute;top:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--orange),transparent);border-radius:2px;}
+.face.back{transform:rotateY(180deg);border-color:rgba(255,140,0,.5);background:rgba(28,30,12,.85);}
+.tag{position:absolute;top:14px;left:20px;font-size:.6em;color:var(--earth-light);border:1px solid var(--earth-mid);border-radius:20px;padding:2px 11px;letter-spacing:2px;}
+.side-tag{position:absolute;top:14px;right:20px;font-size:.62em;letter-spacing:3px;}
+.side-q{color:var(--sage-pale);}
+.side-a{color:var(--orange-glow);}
+.q-text{font-size:1.25em;color:var(--cream);text-align:center;margin:10px 0;}
+.a-text{font-size:.98em;color:var(--sage-pale);}
+.a-text b{color:var(--orange-glow);}
+.a-text code{background:rgba(0,0,0,.45);color:var(--orange-glow);padding:2px 7px;border-radius:5px;font-size:.92em;}
+.a-text .ssd{color:var(--green);}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.68em;color:var(--sage-mid);letter-spacing:1px;}
+
+/* nav buttons */
+.nav{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px auto;flex-wrap:wrap;max-width:760px;}
+.btn{cursor:pointer;background:rgba(74,122,46,.2);border:1px solid rgba(74,122,46,.5);border-radius:10px;padding:10px 18px;font-size:.82em;color:var(--cream);font-family:inherit;transition:all .2s;user-select:none;}
+.btn:hover{background:var(--orange);color:#1a1a0a;box-shadow:0 0 14px var(--orange);}
+.btn.know{border-color:var(--green);color:var(--green);}
+.btn.know:hover{background:var(--green);color:#1a1a0a;box-shadow:0 0 14px var(--green);}
+.btn.again{border-color:var(--red);color:var(--red);}
+.btn.again:hover{background:var(--red);color:#1a1a0a;box-shadow:0 0 14px var(--red);}
+.btn.ghost{opacity:.8;}
+.score{text-align:center;font-size:.78em;color:var(--cream-dark);margin:4px auto 30px;}
+.score b.good{color:var(--green);} .score b.bad{color:var(--red);}
+.kbd{display:inline-block;background:rgba(0,0,0,.5);border:1px solid var(--sage-mid);border-radius:5px;padding:1px 7px;font-size:.82em;color:var(--cream-dark);margin:0 2px;}
+.foot{text-align:center;color:var(--sage-mid);font-size:.72em;padding:10px 20px 50px;position:relative;z-index:1;}
+.done{text-align:center;color:var(--orange-glow);font-size:1.1em;margin:20px 0;display:none;}
+
+.btn,.deck-pill{min-height:44px;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.deck-pill{padding:6px 14px;}
+.flip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.face{justify-content:flex-start;padding-top:44px;padding-bottom:36px;-webkit-overflow-scrolling:touch;}
+.face>.q-text,.face>.a-text{margin:auto 0;}
+.flip-inner{min-height:max(340px,52vh);}
+@media (max-width:600px){
+ .header{padding:22px 12px 4px;} .frog{font-size:48px;} .title{font-size:1.5em;letter-spacing:2px;}
+ .face{padding:44px 18px 34px;} .q-text{font-size:1.12em;} .a-text{font-size:1em;line-height:1.55;}
+ .flip-inner{min-height:max(380px,56vh);}
+ .nav{gap:8px;padding:0 12px;} .btn{flex:1 1 44%;padding:10px 8px;font-size:.9em;}
+ .btn.again,.btn.know{flex:1 1 45%;min-height:52px;font-size:1em;}
+ .kbd{display:none;}
+}
+@media (hover:none){.kbd{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="frog">🐸</span>
+  <div class="title">SAGE FLASH-SCROLL</div>
+  <div class="subtitle">Due Recall — all topics · Active Recall</div>
+  <div class="dojo-line">◈ MOUNT MYŌBOKU DOJO · DECK 2027-01-01 ◈</div>
+</div>
+
+<div class="bar-top">
+  <div class="meta">
+    <span>Card <b id="idx">1</b> / <b id="total">0</b></span>
+    <span id="deckname">All jutsu</span>
+    <span><b id="seen">0</b> seen · <span style="color:var(--green)">✔ <b id="kcount">0</b></span> · <span style="color:var(--red)">↺ <b id="acount">0</b></span></span>
+  </div>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+</div>
+
+<div class="decks" id="decks"></div>
+
+<div class="stage">
+  <div class="flip" id="flip" onclick="toggleFlip()">
+    <div class="flip-inner">
+      <div class="face front">
+        <span class="tag" id="ftag">·</span>
+        <span class="side-tag side-q">QUESTION</span>
+        <div class="q-text" id="qtext">—</div>
+        <div class="hint">tap / <span class="kbd">Space</span> to flip 🍥</div>
+      </div>
+      <div class="face back">
+        <span class="tag" id="btag">·</span>
+        <span class="side-tag side-a">🔓 ANSWER</span>
+        <div class="a-text" id="atext">—</div>
+        <div class="hint">tap again to flip back · mark below ↓</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="btn ghost" onclick="prev()">◀ Prev <span class="kbd">←</span></div>
+  <div class="btn again" onclick="mark(false)">↺ Again <span class="kbd">F</span></div>
+  <div class="btn know" onclick="mark(true)">✔ Got it <span class="kbd">J</span></div>
+  <div class="btn ghost" onclick="next()">Next ▶ <span class="kbd">→</span></div>
+  <div class="btn ghost" onclick="shuffle()">🔀 Shuffle</div>
+  <div class="btn ghost" onclick="resetAll()">⟲ Reset</div>
+</div>
+<div class="score" id="score">Flip every card. Mark <b class="good">✔ Got it</b> only when you could say it out loud to a junior engineer.</div>
+<div class="done" id="done">🐸 Sage Mode achieved — every card marked known. Re-shuffle for another pass.</div>
+
+<div class="foot">Active recall &gt; re-reading · answer out loud · the struggle to retrieve is the part that sticks.</div>
+
+<script>
+const colors=['#7a9e5a','#ff8c00','#a8c87a','#c4902e'];
+for(let i=0;i<16;i++){const p=document.createElement('div');p.className='particle';const s=Math.random()*8+3;
+ p.style.width=p.style.height=s+'px';p.style.left=Math.random()*100+'%';
+ p.style.background=colors[i%colors.length];p.style.boxShadow='0 0 '+(s*2)+'px '+colors[i%colors.length];
+ p.style.animationDuration=(Math.random()*16+12)+'s';p.style.animationDelay=(Math.random()*-20)+'s';
+ document.body.appendChild(p);}
+const CARDS=[
+/* Normal distribution */
+{d:"Normal",q:"Drive B: μ = 100 µs, σ = 15.81 µs. A read comes in at 80 µs. How many σ from the mean, and is it an outlier?",a:"<b>z = (80−100)/15.81 = −1.26σ.</b> ±2σ = 68.4–131.6, so 80 sits <b>inside</b> → normal jitter, <b>not</b> an outlier. <br><span class='ssd'>Why:</span> z is just band-position as one number."},
+{d:"Normal",q:"A teammate says 'anything outside ±1σ is an outlier.' Using Drive B's 80 and 120 µs reads, say out loud why that fence is wrong.",a:"±1σ = <b>84.2–115.8 ≈ 68%</b> of reads — so <b>80 and 120 fall outside it, and that's normal</b>: 1 in 3 reads lives outside ±1σ <i>by design</i>.<br><span class='ssd'>Why:</span> ±1σ is the typical band, not a fence. Fences are ±2σ / ±3σ."},
+{d:"Normal",q:"Drive B: which read value makes you stop and go investigate (ECC retry, read-disturb, throttle)?",a:"<b>150+ µs.</b> ±3σ = 52.6–147.4 ≈ 99.7% of reads, so beyond it is the dead-tail.<br><span class='ssd'>Ladder:</span> ±1σ ≈ 68% · ±2σ ≈ 95% (68.4–131.6) · ±3σ ≈ 99.7%."},
+{d:"Normal",q:"When does σ-banding LIE to you — and what do NVMe QoS specs quote instead?",a:"When the data is <b>skewed or multi-modal</b> — e.g. GC-stall latency tails. A bell's ±σ bands don't describe that shape.<br>NVMe QoS quotes <b>percentiles (P99)</b>, not σ.<br><span class='ssd'>Why:</span> σ-bands assume a symmetric bell."},
+
+/* Probability */
+{d:"Probability",q:"Out loud, from the 200-cycle table: say marginal, joint and conditional with real numbers (Real event, sensor HOT).",a:"<b>Marginal</b> P(Real) = 20/200 = <b>10%</b>.<br><b>Joint</b> P(Real ∧ HOT) = 18/200 = <b>9%</b>.<br><b>Conditional</b> P(HOT|Real) = 18/20 = <b>90%</b>.<br><span class='ssd'>Why:</span> conditioning = shrink the world to the Real column FIRST."},
+{d:"Probability",q:"P(HOT|Real) = 90% but P(Real|HOT) = 50%. How can both be true?",a:"Different worlds: the first lives in the <b>20-cycle Real column</b> (18/20); the second in the <b>36-cycle HOT row</b> (18/36).<br><span class='ssd'>Why:</span> direction matters — same cell (18), different denominator."},
+{d:"Probability",q:"Joint vs conditional in one move — what's the only thing that changes between 18/200 and 18/20?",a:"The <b>denominator / the world</b>. Joint = inner cell over the WHOLE world (18/200). Conditional = same cell over a <b>shrunk world</b> (18/20)."},
+{d:"Probability",q:"Wrong-tool check: when does multiplying P(A)·P(B) to get 'both at once' LIE to you in NAND?",a:"When the events aren't <b>independent</b> — neighbouring cells <b>program-disturb</b> each other, so P(A∧B) ≠ P(A)·P(B).<br><span class='ssd'>Why:</span> never assume independence by default; real data rarely is."},
+
+/* Bayes */
+{d:"Bayes",q:"The HOT alarm just fired on the 200-cycle table. Without a formula: how much should you trust it, and from which two counts?",a:"<b>18 real ÷ 36 total alarms = 50%</b> — a coin flip.<br>(HOT row: 18 Real + 18 NoEvent = 36.)<br><span class='ssd'>Shape:</span> posterior = the one real-alarm bucket ÷ every alarm bucket."},
+{d:"Bayes",q:"Explain in your own words why a 90%-accurate sensor earns only 50% trust here.",a:"<b>Rarity is the villain.</b> Base rate 10% → 180 calm cycles vs 20 real. 10% false-alarm × 180 = <b>18 false alarms</b>; 90% detection × 20 = <b>18 real catches</b>. Equal buckets → 0.09/0.18 = 0.50.<br><span class='ssd'>Why:</span> 9× more calm cycles drown a good detector."},
+{d:"Bayes",q:"Make real events rarer — base rate 3% instead of 10%, same sensor. Predict what happens to trust.",a:"It <b>collapses to ~22%</b> (0.027 ÷ 0.124). Rarer events → even fewer real catches vs the same false-alarm trickle.<br><span class='ssd'>Why:</span> the R1 throttle predictor must carry the base rate or it throttles on noise."},
+{d:"Bayes",q:"Wrong-tool: datasheet says 95°C is a hard limit. Do you compute a Bayes posterior for it?",a:"<b>No — fixed threshold wins.</b> Bayes wins when real events are <b>rare and the detector imperfect</b> (HOT ⇒ throttle drowning in false alarms). A simple, known, hard rule needs no posterior."},
+
+/* ML map */
+{d:"ML map",q:"Name the two dividing lines of the AI → ML → classic/deep map, and which question each one asks.",a:"<b>1) WHO WRITES THE LOGIC?</b> human → rule-based · machine → ML.<br><b>2) WHO FINDS THE FEATURES?</b> you → classic · the network, in layers → deep.<br>Rule-based sits <b>outside</b> ML."},
+{d:"ML map",q:"Someone says 'classic ML = rule-based, deep = ML.' Take it apart.",a:"Wrong. Rule-based (hand-coded <code>if(temp&gt;90)</code>) has <b>no learning</b> — outside ML. The Jun-20 linear classifier <b>learned its weights via gradient descent</b> → classic ML, not rule-based.<br><span class='ssd'>Why:</span> the line is who writes the logic."},
+{d:"ML map",q:"score = 0.7·temp + 0.2·cycles + 0.05·retention + 0.4·workload — which parts are features, which weights, and who set the 0.7?",a:"<b>Features</b> = temp, cycles, retention, workload (input columns). <b>Weights</b> = 0.7, 0.2, 0.05, 0.4 — <b>always learned</b>, never hand-set.<br>The 0.7 is the model <i>discovering</i> temp matters most."},
+{d:"ML map",q:"On-device SSD thermal-throttle model: classic or deep? Justify out loud.",a:"<b>Classic</b> (small tree / logistic). Clean <b>tabular telemetry</b>, tiny SRAM, real-time deadline, explainability to a firmware reviewer."},
+
+/* Vectors */
+{d:"Vectors",q:"You walk 3 east, 4 north. How far are you from the start, and what's that operation called?",a:"<b>|v| = √(9+16) = 5</b> — the magnitude (Pythagoras, same move in any dimension)."},
+{d:"Vectors",q:"A = [5,4,1] (casual rater), D = [10,8,2] (A doubled), C = [2,8,100] (Romance fanatic). Dot product says who is A's closest match — and is it right?",a:"Dot: <b>A·D = 84, A·C = 142</b> → picks <b>C — WRONG</b> (volume beat taste).<br>Cosine: <b>A,D = 1.00; A,C = 0.22</b> → picks D ✓.<br><span class='ssd'>Why:</span> D is A's perfect twin, just louder; cosine keeps only heading."},
+{d:"Vectors",q:"[1,1]·[1,1] vs [10,10]·[10,10] — same direction. What does that expose about the dot product?",a:"<b>2 vs 200</b> — same heading, 100× the score. The dot is <b>contaminated by loudness</b> (magnitude)."},
+{d:"Vectors",q:"Second lie of the dot: can two DIFFERENT directions give the SAME score? Give the example.",a:"Yes: <b>[1,0]·[5,0] = 5</b> and <b>[5,5]·[1,0] = 5</b>. Different directions, identical score.<br><span class='ssd'>Why:</span> the score mixes angle AND length."},
+{d:"Vectors",q:"Wrong-tool: when is cosine the WRONG choice, and when is a raw dot product fine?",a:"Cosine fails when <b>direction is meaningless and size IS the signal</b> (comparing two amplitudes). Raw dot is OK only when vectors are ~same length (unit-normalised) or activation strength is the point."},
+
+/* Covariance */
+{d:"Covariance",q:"Predict the sign of cov(Temp, Clock) when temp rises and the clock throttles — and why?",a:"<b>Negative: −500.</b> Temp 40,50,60 vs Clock 900,850,800 → votes −500, 0, −500. Opposite sides of their means → negative votes.<br><span class='ssd'>Read:</span> 'heats → throttles' written as a number."},
+{d:"Covariance",q:"X = 40,50,60 and Y = 100,120,140. Do the votes in your head — what's cov(X,Y)?",a:"Deviations (−10,0,+10) × (−20,0,+20) → votes <b>+200, 0, +200</b> → <b>cov = +200</b> (positive: T↑ L↑)."},
+{d:"Covariance",q:"Variance is the covariance of ___ with ___. Say it with X = 40,50,60.",a:"Of <b>X with itself</b>. Votes +100, 0, +100 → <b>cov(X,X) = +100</b> — plus ONLY.<br><span class='ssd'>Why:</span> every vote is a number times itself, so the diagonal can never go negative."},
+{d:"Covariance",q:"Read the 3×3 diagonal and the Lat row out loud: Temp/Clock/Lat matrix.",a:"Diagonal = variances <b>100, 2500, 400</b> (always +). T–C <b>−500</b> (heats → throttles). T–L <b>+200</b> (heats → slows). C–L <b>−1000</b> (faster clock → lower latency). Top-right mirrors bottom-left or you computed wrong."},
+{d:"Covariance",q:"Wrong-tool: cov(C,L) = −1000 vs cov(T,C) = −500. Is C–L twice as strong? And does cov = 0 prove 'unrelated'?",a:"<b>No to both.</b> Covariance magnitude is <b>scale-contaminated</b> (units differ) — correlation fixes it by dividing out both σs (same cure as cosine for the dot).<br>Neutral ≈ 0 means no <b>linear</b> relationship; a perfect <b>U-shape</b> can hide there."},
+
+/* Eigen */
+{d:"Eigen",q:"C = [[100,200],[200,400]]. Multiply C by [1,2] in your head — what comes out, and what does that mean?",a:"<b>C·[1,2] = [500, 1000] = 500·[1,2]</b> — stretched ×500, <b>not rotated</b>. So [1,2] is an eigenvector with λ = 500."},
+{d:"Eigen",q:"For that Temp/Latency 2×2, v₁ = [1,2] read in plain words — what relationship did it recover?",a:"'1 part Temp, 2 parts Latency' → Latency swings 2× per unit Temp — it <b>recovered the built-in L = 2T + 20</b>."},
+{d:"Eigen",q:"λ₁ = 500 and λ₂ = 0. What does the zero eigenvalue tell you about the data?",a:"<b>No variance in that direction</b> — all the data lies exactly on one line (L = 2T+20). λ₁ carries 100%."},
+{d:"Eigen",q:"3 sensors, every pair cov = 1. Predict the eigenvalues, the top eigenvector, and a sanity check.",a:"<b>λ = 4, 1, 1</b>; v₁ = <b>[1,1,1]</b> = the common-mode tide (all sensors rise together); λ=1 repeated leaves a 2-D differential plane. Checks: <b>trace 6 = Σλ ✓, det 4 = Πλ ✓</b>."},
+
+/* PCA */
+{d:"PCA",q:"500 readings × 20 sensors → np.cov. What shape is the covariance grid — and would 1000 readings change it?",a:"<b>20×20</b> — covariance is (#channels)², <b>never</b> #readings. 1000×20 → still 20×20 (more readings only steady the averages). Unique cells = n(n+1)/2 by symmetry."},
+{d:"PCA",q:"The pizza rule: λ = 4, 1, 1. What share does PC1 get, and what if you keep 2 components?",a:"PC1 = <b>4/6 = 66.7%</b>; keep 2 → <b>83.3%</b>. Each direction's share = λ ÷ Σλ (Σλ = trace = total variance)."},
+{d:"PCA",q:"Temp/Latency 2×2 with λ = 500, 0 — how many numbers do you keep, what are they, and what's lost?",a:"<b>1 number: 1·T + 2·L</b> (PC1 = 100%), <b>zero loss</b> — 2 features → 1."},
+{d:"PCA",q:"Walk the 20-sensor capstone flow out loud, ending with what you save on the chip.",a:"raw 500×20 → cov 20×20 → eig → scree shows <b>3 big λ, 17 ≈ 0</b> → cumulative variance hits <b>95% at K=3</b> → keep 3 numbers per reading, <b>~⅞ less</b> SRAM/MACs/power."},
+
+/* MCU */
+{d:"MCU",q:"Why does a decision tree beat logistic regression on a no-FPU MCU — exact mechanism?",a:"A tree = integer <b>compares</b> (<code>if(temp&gt;78)</code>), <b>no multiply</b>. Logistic needs a MAC per feature + a sigmoid (<code>exp()</code> = float → software-emulated, tens–hundreds of cycles).<br><span class='ssd'>Caveat:</span> INT8-quantised logistic narrows the gap."},
+{d:"MCU",q:"A tree has 10,000 nodes but depth 12. Worst-case compares per inference — and what does node count cost instead?",a:"<b>≤ 12 compares</b> — one root→leaf path. Depth → latency + stack; <b>node count → flash</b> (every threshold + pointer stored)."},
+{d:"MCU",q:"Someone claims a binary tree with 15 nodes and depth 2. Possible?",a:"<b>No.</b> max nodes = 2^(d+1)−1: depth 2 → 7, depth 3 → 15. 15 nodes forces <b>depth 3</b> (7 decisions + 8 leaves)."},
+{d:"MCU",q:"When do you abandon classic ML on-device and go TinyML — and name the four gate questions any model must pass.",a:"Go TinyML when input is a <b>raw waveform/time-series</b> whose shape carries meaning → 1D CNN / INT8 MLP.<br>Gate: <b>fits SRAM/flash? meets deadline? survives fixed-point? explainable to the reviewer?</b>"},
+
+/* Gradient descent */
+{d:"Grad descent",q:"xA = 0.8, xB = 0.6, wA = 20, wB = 50, b = 20, actual T = 80°C. Compute prediction and loss in your head.",a:"p = 20(0.8)+50(0.6)+20 = <b>66°C</b>. Under-called by 14° → throttle too LATE. Loss = (66−80)² = <b>196</b>."},
+{d:"Grad descent",q:"Same tick: get the three gradients out loud.",a:"error term 2(p−T) = <b>−28</b>. ∂L/∂wA = −28·0.8 = <b>−22.4</b>; ∂L/∂wB = −28·0.6 = <b>−16.8</b>."},
+{d:"Grad descent",q:"With λ = 0.1, what are the new wA and wB — and why did A move more?",a:"<b>wA → 22.24 ↑, wB → 51.68 ↑</b> (predicts hotter next tick, closer to 80).<br>A moved more because its input was louder (0.8 > 0.6) — <b>credit assignment</b>. A silent sensor (x=0) gets zero correction for free."},
+{d:"Grad descent",q:"Wrong-knob: in the thermal capstone, what happens when η is too big, and what's the NAND analogue?",a:"It <b>overshoots to a steeper wall</b> → gradient bigger → compounds exponentially past threshold <b>η ≈ 0.21</b>. 'The fix becomes the failure.' NAND analogue: read-retry <b>Vref overshoot</b>."},
+
+/* Calculus */
+{d:"Calculus",q:"Differentiate y = (5x−2)³ out loud — and say when to stop.",a:"u = 5x−2: du/dx = <b>5</b>, dy/du = <b>3u²</b> → dy/dx = 3u²·5 = <b>15(5x−2)²</b>. Leave it <b>factored</b>, done."},
+{d:"Calculus",q:"Why not expand (5x−2)³ first? Say the method in your own words.",a:"<b>u-substitution:</b> name the inner u, peel outer × peel inner. Expanding is extra work and error-prone; the chain rule does it in one pass."},
+{d:"Calculus",q:"The training gradient is 2(P−T)·x. Say where the 2(P−T) and the x each come from.",a:"Chain rule: <b>outer</b> = square → 2(P−T); <b>inner</b> = P's slope w.r.t. the weight → x. Product = <b>credit assignment</b> (louder input, bigger share)."},
+{d:"Calculus",q:"Wrong-tool: you watched the 3B1B video and it all 'makes sense'. Are you ready for a ⭐⭐⭐ project brick?",a:"<b>No.</b> Three layers: SEE it (intuition) → <b>SOLVE it by hand</b> (what the project needs) → BUILD it (numpy twin). Recognition ≠ ready."},
+
+/* EV */
+{d:"Expected value",q:"Troll 2 bet: +$10 if the next person heard of it (p = 0.17), −$1 if not. Good bet? Compute EV out loud.",a:"+10·0.17 = +1.70; −1·0.83 = −0.83 → <b>EV = +0.87 ✅</b>. Rare $10 beats the frequent $1 loss."},
+{d:"Expected value",q:"Dog-treat bet: +₹200 if he catches, −₹50 if he misses. At p(catch) = 0.10, then 0.33 — verdicts?",a:"0.10: +20 − 45 = <b>−25 ❌</b>. 0.33: +66 − 33.5 = <b>+32.5 ✅ FLIPPED</b>. Payoffs unchanged — only the odds moved."},
+{d:"Expected value",q:"What reward R makes the Troll 2 bet exactly fair?",a:"0.17·R − 0.83 = 0 → <b>R ≈ 4.88</b>. Below ~$4.88 the bet turns bad."},
+{d:"Expected value",q:"In one line: why is a training loss an expected value?",a:"Loss = Σ p·(error²) over the data — the <b>average</b> penalty weighted by how likely each case is. EV = Σ p·v; rarity and size fight, shift either and the verdict moves."},
+
+/* K-means */
+{d:"K-means",q:"WCSS for k = 1, 2, 3, 4 on the 9-student set — recite them and say where the elbow is.",a:"<b>138.22 → 77.67 → 4.00 → ≈3.0.</b> Elbow = <b>k = 3</b> (steep drop, then flat)."},
+{d:"K-means",q:"Why not just pick the k with the lowest WCSS?",a:"At <b>k = 9</b> every point is its own centroid → <b>WCSS = 0</b>, useless. WCSS always falls as k rises; look for the corner."},
+{d:"K-means",q:"Walk the loop: after iter 1 the centroids are c0=(2,2.5), c1=(7,2.25), c2=(5.33,8.67). What happens to P2(3,2) next?",a:"<b>P2 jumps cluster 1 → 0</b> (d0 = 1.12 vs d1 = 4.01). WCSS drops to <b>9.77</b>; next move → converged: c0(2.33,2.33), c1(8.33,2.33), c2(5.33,8.67), final WCSS <b>4.00</b>."},
+{d:"K-means",q:"Wrong-tool: you have labelled data and want to sort new drives into known health tiers. K-means?",a:"<b>No.</b> K-means <b>clusters</b> (discovers bins, no labels; you name them after); it doesn't <b>classify</b> into bins you already have. Same 'loop until it settles' rhythm as gradient descent."},
+
+/* Cross-topic */
+{d:"Cross-topic",q:"Dot product → cosine fixes loudness. What's the same cure applied to covariance, and what's it called?",a:"Divide out both σs → <b>correlation</b>. Cosine divides out both vector lengths; correlation divides out both standard deviations. Same disease (scale contamination), same cure."},
+{d:"Cross-topic",q:"Bayes' rare-event trap and the EV bets both hinge on one idea. What is it?",a:"<b>Rarity vs size fight.</b> 10% base rate → only 50% trust (18 vs 18). A rare +$10 beats frequent −$1 (EV +0.87). Shift probability or magnitude and the verdict flips (dog bet −25 → +32.5)."},
+{d:"Cross-topic",q:"K-means and gradient descent share a rhythm — and a PCA step makes k-means work better. Explain.",a:"Both <b>loop until it settles</b> (assign→mean until centroids freeze; step until loss stops shrinking). PCA first compresses 20→3, so Euclidean distance still means something when k-means runs in the small space."},
+{d:"Cross-topic",q:"Covariance matrix → eigenvectors → PCA: say the whole chain in one breath, with the 3-sensor numbers.",a:"Cov matrix (every pair cov = 1) → eig gives <b>λ = 4,1,1</b>, v₁ = [1,1,1] → keep biggest λ: PC1 = <b>66.7%</b>, two PCs = <b>83.3%</b>."},
+];
+
+let queue=[], flipped=false, activeDeck="ALL";
+const status={}; // idx -> 'know'|'again'|'seen'
+const decks=["ALL",...[...new Set(CARDS.map(c=>c.d))]];
+const deckBox=document.getElementById('decks');
+decks.forEach(d=>{const el=document.createElement('div');el.className='deck-pill'+(d==="ALL"?' active':'');
+ el.textContent=d==="ALL"?"All":d;el.onclick=()=>setDeck(d,el);deckBox.appendChild(el);});
+function build(){queue=[...CARDS.keys()].filter(i=>(activeDeck==="ALL"||CARDS[i].d===activeDeck)&&status[i]!=='know');}
+function setDeck(d,el){activeDeck=d;document.querySelectorAll('.deck-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');build();render();}
+function render(){
+ document.getElementById('done').style.display='none';
+ flipped=false;document.getElementById('flip').classList.remove('flipped');
+ const deckTotal=CARDS.filter(c=>activeDeck==="ALL"||c.d===activeDeck).length;
+ document.getElementById('total').textContent=deckTotal;
+ document.getElementById('deckname').textContent=activeDeck==="ALL"?"All topics":activeDeck;
+ if(queue.length===0){
+  document.getElementById('qtext').innerHTML="🐸 Nothing left in this deck — everything marked Got it.";
+  document.getElementById('atext').innerHTML="";document.getElementById('ftag').textContent="done";document.getElementById('btag').textContent="done";
+  document.getElementById('idx').textContent=deckTotal;document.getElementById('done').style.display='block';updateScore();return;}
+ const c=CARDS[queue[0]];
+ document.getElementById('qtext').innerHTML=c.q;
+ document.getElementById('atext').innerHTML=c.a;
+ document.getElementById('ftag').textContent=c.d;document.getElementById('btag').textContent=c.d;
+ document.getElementById('idx').textContent=deckTotal-queue.length+1;
+ updateScore();
+}
+function toggleFlip(){if(!queue.length)return;flipped=!flipped;document.getElementById('flip').classList.toggle('flipped',flipped);
+ if(flipped)status[queue[0]]=status[queue[0]]||'seen';updateScore();}
+function next(){if(queue.length>1){queue.push(queue.shift());render();}}
+function prev(){if(queue.length>1){queue.unshift(queue.pop());render();}}
+function mark(known){if(!queue.length)return;const i=queue.shift();
+ if(known){status[i]='know';}else{status[i]='again';queue.push(i);}
+ render();}
+function shuffle(){for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];}render();}
+function resetAll(){for(const k in status)delete status[k];build();render();}
+function updateScore(){
+ const v=Object.values(status);const k=v.filter(x=>x==='know').length,a=v.filter(x=>x==='again').length;
+ document.getElementById('kcount').textContent=k;document.getElementById('acount').textContent=a;document.getElementById('seen').textContent=v.length;
+ document.getElementById('fill').style.width=(k/CARDS.length*100)+'%';
+ document.getElementById('score').innerHTML='<b class="good">✔ '+k+' known</b> · <b class="bad">↺ '+a+' to recycle</b> · '+queue.length+' left in this deck · '+CARDS.length+' cards total';
+}
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();toggleFlip();}
+ else if(e.code==='ArrowRight')next();
+ else if(e.code==='ArrowLeft')prev();
+ else if(e.key==='j'||e.key==='J')mark(true);
+ else if(e.key==='f'||e.key==='F')mark(false);
+ else if(e.key==='s'||e.key==='S')shuffle();
+});
+build();render();
+</script>
+</body>
+</html>
